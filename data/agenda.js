@@ -97,11 +97,6 @@ window.AGENDA = {
       descricaoPadrao:
         'Um tempo para celebrarmos juntos a fidelidade de Deus ao longo de mais um ano e desfrutarmos da alegria de pertencermos uns aos outros. Em meio a comida, conversas, brincadeiras e boas risadas, abrimos espaço para agradecer, recordar aquilo que Deus fez entre nós e fortalecer os vínculos que sustentam nossa vida em comunidade. Uma oportunidade de celebrar não apenas o encerramento de um ciclo, mas a graça de caminharmos juntos como família da fé.',
     },
-    {
-      id: 'cantata', nome: 'Cantata de Natal', cor: '#c9971b', texto: '#111111',
-      descricaoPadrao:
-        'Uma celebração do nascimento de Jesus Cristo, reunindo a comunidade para recordar e proclamar a boa notícia do Evangelho: Deus veio ao nosso encontro na pessoa de seu Filho. Por meio da música, da leitura das Escrituras e da adoração, somos conduzidos à história do nascimento de Cristo e convidados a contemplar a beleza da encarnação, o cumprimento das promessas de Deus e a esperança que encontramos em Jesus. Um momento para celebrar, adorar e anunciar que o Salvador nasceu.',
-    },
   ],
 
   eventos: [
