@@ -112,7 +112,7 @@ window.AGENDA = {
     { data: '2026-10-24', categoria: 'criancas', horario: '10:00' },
 
     { data: '2026-11-01', categoria: 'ceia', horario: '09:00' },
-    { data: '2026-11-01', categoria: 'comunhao', horario: '09:00', titulo: 'Comunhão dos Santos (Churrasco)' },
+    { data: '2026-11-01', categoria: 'comunhao', horario: '09:00', titulo: 'Churrasco' },
 
     { data: '2026-12-06', categoria: 'ceia', horario: '09:00' },
     { data: '2026-12-13', categoria: 'lideres', horario: '12:00' },

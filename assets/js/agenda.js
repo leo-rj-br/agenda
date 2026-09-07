@@ -181,7 +181,7 @@
             <p class="hero__date"><b>${escape(quando)}</b> · ${meta.map(escape).join(' · ')}</p>
             <h1 class="hero__title">
               <span class="tag" style="--tag-bg:${e.cat.cor};--tag-fg:${e.cat.texto}">${escape(e.cat.nome)}</span>
-              <span>${escape(e.titulo)}</span>
+              ${e.titulo !== e.cat.nome ? `<span>${escape(e.titulo)}</span>` : ''}
             </h1>
             ${e.descricao ? `<p class="hero__resumo">${escape(e.descricao)}</p>` : ''}
             <div class="hero__actions">
@@ -556,7 +556,7 @@
     $('.daydlg__lista', dlg).innerHTML = doDia.map((e) => `
       <article class="daydlg__evt">
         <span class="tag" style="--tag-bg:${e.cat.cor};--tag-fg:${e.cat.texto}">${escape(e.cat.nome)}</span>
-        <h4>${escape(e.titulo)}</h4>
+        ${e.titulo !== e.cat.nome ? `<h4>${escape(e.titulo)}</h4>` : ''}
         <p class="daydlg__meta">
           ${ico.clock}${e.diaInteiro ? 'Dia inteiro' : escape(e.horario + (e.horarioFim ? `–${e.horarioFim}` : ''))}
           ${e.fim !== e.data ? ` · até ${escape(fmtDia(e.fim))}` : ''}
