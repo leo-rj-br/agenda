@@ -109,6 +109,7 @@
         fim,
         cat,
         titulo: e.titulo || cat.nome,
+        descricao: e.descricao || cat.descricaoPadrao || '',
         local: e.local || CFG.localPadrao || '',
         diaInteiro,
         inicio,
