@@ -101,7 +101,7 @@ assets/css/app.css       sistema visual (mesmos tokens do site do estudo)
 assets/css/agenda.css    componentes próprios da agenda: grade do mês, etiquetas de categoria
 assets/css/fonts.css     @font-face das fontes locais
 assets/fonts/            Inter e Newsreader (OFL 1.1)
-assets/img/              logotipos em SVG (marca e selo da igreja)
+assets/img/              logotipos em SVG (marca e selo da igreja) e o cartão social (og.jpg)
 assets/js/agenda.js      interface
 scripts/validar-agenda.js  validação que roda antes de cada publicação
 CNAME                    domínio para o GitHub Pages
