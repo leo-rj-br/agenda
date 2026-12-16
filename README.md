@@ -127,7 +127,7 @@ O **Notion continua sendo o lugar de editar** a escala (base "Agenda"). O script
 - `ADVENTO MSG 1 | ESPERANÇA: LUZ…` vira `Esperança: luz…` — o nome da série já aparece no site
 - entram os últimos 120 dias e tudo que vem pela frente
 
-Duas colunas **opcionais** no Notion, se quiser criá-las na base "Agenda" (nomes exatos):
+Duas colunas da base "Agenda" existem só por causa do site (não renomeie — o script procura por estes nomes):
 
 | Coluna | Tipo | O que muda no site |
 |---|---|---|

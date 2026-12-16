@@ -182,6 +182,8 @@
 }
 .prazo--hoje, .prazo--perto { background: var(--blue-tint); border-color: transparent; }
 .prazo--hoje .eyebrow, .prazo--perto .eyebrow { color: var(--blue); }
+.prazo--pendente { background: color-mix(in srgb, var(--sticker-6) 10%, var(--surface)); border-color: transparent; }
+.prazo--pendente .eyebrow, .prazo--pendente .prazo__fim { color: var(--sticker-6); }
 .prazo__quando { font-size: var(--t-base); font-weight: 600; letter-spacing: -0.01em; }
 .prazo__clock { display: flex; gap: var(--s-6); margin: var(--s-1) 0; }
 .prazo__n { display: block; font-size: 1.875rem; font-weight: 700; line-height: 1; letter-spacing: -0.035em; }

@@ -139,7 +139,8 @@ function paraSemanas(linhas) {
 function limpar(o) {
   const r = {};
   for (const [k, v] of Object.entries(o)) {
-    if (v === undefined || v === null || v === '') continue;
+    // `confirmado: false` é o padrão: não precisa ocupar espaço no arquivo.
+    if (v === undefined || v === null || v === '' || v === false) continue;
     r[k] = typeof v === 'string' ? v.trim() : v;
   }
   return r;

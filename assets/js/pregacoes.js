@@ -256,7 +256,7 @@
 
             <aside class="cartao__lado">
               <div class="prazo prazo--${sit.chave}">
-                <p class="eyebrow">Título final ${s.confirmado ? '' : prazoPassou ? '· prazo encerrado' : '· prazo'}</p>
+                <p class="eyebrow">Título final ${s.confirmado ? '' : sit.chave === 'pendente' ? '· pendente' : prazoPassou ? '· prazo encerrado' : '· prazo'}</p>
                 ${s.confirmado
                   ? `<p class="prazo__ok">${ico.check} Confirmado</p>`
                   : `<p class="prazo__quando">${escape(cap(fmtLongo(s.prazoData)))}</p>

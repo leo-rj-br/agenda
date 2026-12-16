@@ -17,7 +17,7 @@
 
 window.ESCALA = {
   fonte: 'Notion · Agenda',
-  temConfirmacao: false,
+  temConfirmacao: true,
   semanas: [
     { data: '2026-08-23', texto: 'Romanos 12.3-8', titulo: 'Os Dons e o Corpo de Cristo', pregador: 'Leonardo' },
     { data: '2026-08-30', texto: 'Romanos 12.9-21', titulo: 'O amor e as suas manifestações', pregador: 'Nathalia' },
