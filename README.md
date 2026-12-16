@@ -106,8 +106,16 @@ mídia — a segunda-feira antes da pregação.
   celular). Também dá para mandar o link pessoal: `…/pregacoes/#thiago`
 - **Destaque** — a próxima pregação (a sua, se escolheu seu nome): texto, título
   sugerido, série e posição ("3 de 20") e contagem regressiva do prazo
-- **Enviar título pelo WhatsApp** — abre o WhatsApp com a mensagem pronta (data,
-  texto, espaço para o título final e a sugestão original)
+- **Enviar título no grupo** — copia a mensagem pronta (data, texto e o título
+  sugerido, para ajustar se mudou) e abre o grupo **Departamento de Ensino** no
+  WhatsApp: o pregador só cola e envia. Link de grupo não aceita texto pronto, por
+  isso a mensagem vai pela área de transferência. O convite do grupo fica em
+  `config.whatsappGrupo` — quem tiver o link da página consegue vê-lo
+- **Roteiro da série** — em cada domingo que tiver roteiro: proposição, ênfase e
+  Cristo, cosmovisão, esfera para aplicar e cuidados pastorais das datas especiais
+  (Ramos, Páscoa, Dia das Mães, Pentecostes). No topo da série, **Sobre a série**:
+  grande ideia, a pergunta do livro, como pregar Cristo e a postura escatológica.
+  Tudo como sugestão para lapidar no estudo, igual ao título
 - **Minhas pregações no calendário** — assinatura `.ics` por pregador: cada pregação
   entra no domingo e o prazo do título entra na segunda, com lembrete às 9h. Muda a
   escala, muda o calendário, sem baixar nada de novo
@@ -133,6 +141,10 @@ Duas colunas da base "Agenda" existem só por causa do site (não renomeie — o
 |---|---|---|
 | `Título confirmado` | Caixa de seleção | marcada: a semana mostra "Confirmado" e sai o botão de enviar; desmarcada depois do prazo: "Título pendente" |
 | `Observação` | Texto | nota curta na semana — "Ceia do Senhor", "culto de batismo" |
+
+O roteiro fica em [`data/roteiro.js`](data/roteiro.js), por data, e muda uma vez por
+série: o de Daniel veio do documento "Série expositiva em Daniel — 2027". A bibliografia
+e a escolha dos comentários ficaram de fora de propósito.
 
 Pregadores, séries e prazo ficam em [`data/pregacoes.js`](data/pregacoes.js) (muda pouco):
 nova série = um item em `series`; novo pregador = um item em `pregadores` (o `nome`
@@ -173,6 +185,7 @@ scripts/validar-agenda.js  validação que roda antes de cada publicação
 pregacoes/index.html     escala de pregações (interna)
 data/pregacoes.js        pregadores, séries e prazo
 data/escala.js           as semanas — gerado do Notion
+data/roteiro.js          proposição e ênfase de cada domingo, por série
 assets/css/pregacoes.css · assets/js/pregacoes.js
 scripts/sincronizar-notion.js  Notion → data/escala.js
 scripts/validar-pregacoes.js   validação antes de publicar

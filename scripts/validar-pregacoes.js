@@ -17,7 +17,7 @@ const erros = [];
 const avisos = [];
 
 global.window = {};
-for (const f of ['data/pregacoes.js', 'data/escala.js']) {
+for (const f of ['data/pregacoes.js', 'data/escala.js', 'data/roteiro.js']) {
   try {
     require(path.join(raiz, f));
   } catch (e) {
@@ -29,6 +29,7 @@ for (const f of ['data/pregacoes.js', 'data/escala.js']) {
 
 const CONF = global.window.PREGACOES;
 const ESCALA = global.window.ESCALA;
+const ROTEIRO = global.window.ROTEIRO || { series: {}, semanas: {} };
 if (!CONF) erros.push('data/pregacoes.js não definiu window.PREGACOES.');
 if (!ESCALA) erros.push('data/escala.js não definiu window.ESCALA.');
 
@@ -44,6 +45,9 @@ if (CONF) {
     erros.push('config.prazo.diasAntes deve ser um número inteiro entre 0 e 13.');
   }
   if (prazo.horaLimite && !/^\d{2}:\d{2}$/.test(prazo.horaLimite)) erros.push('config.prazo.horaLimite deve ser "HH:MM".');
+  if (cfg.whatsappGrupo && !/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/.test(cfg.whatsappGrupo)) {
+    erros.push('config.whatsappGrupo deve ser o convite do grupo, sem nada depois do código (https://chat.whatsapp.com/XXXX).');
+  }
   if (cfg.whatsapp && !/^\d{10,15}$/.test(String(cfg.whatsapp))) {
     erros.push('config.whatsapp deve ter só dígitos, com DDI e DDD (ex.: 5521999998888).');
   }
@@ -83,6 +87,21 @@ if (ESCALA && CONF) {
     }
     if (!s.texto) avisos.push(`${onde}: texto bíblico a definir.`);
   });
+}
+
+if (CONF && ESCALA) {
+  const idsSerie = new Set((CONF.series || []).map((x) => x.id));
+  for (const id of Object.keys(ROTEIRO.series || {})) {
+    if (!idsSerie.has(id)) erros.push(`roteiro: série "${id}" não existe em data/pregacoes.js.`);
+  }
+  const datas = new Set((ESCALA.semanas || []).filter((x) => !x.aviso).map((x) => x.data));
+  const campos = ['ocasiao', 'proposicao', 'enfase', 'cosmovisao', 'esfera', 'nota'];
+  for (const [d, r] of Object.entries(ROTEIRO.semanas || {})) {
+    if (!ehData(d)) { erros.push(`roteiro: data inválida "${d}".`); continue; }
+    if (!domingo(d)) avisos.push(`roteiro ${d}: não é um domingo.`);
+    if (!datas.has(d) && d >= (ESCALA.semanas[0] || {}).data) avisos.push(`roteiro ${d}: não há pregação nesta data na escala.`);
+    for (const k of Object.keys(r)) if (!campos.includes(k)) erros.push(`roteiro ${d}: campo desconhecido "${k}".`);
+  }
 }
 
 for (const a of avisos) console.warn(`! ${a}`);

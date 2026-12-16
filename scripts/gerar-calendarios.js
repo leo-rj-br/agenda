@@ -24,8 +24,10 @@ const DESTINO = path.join(RAIZ, 'pregacoes/ics');
 global.window = {};
 require(path.join(RAIZ, 'data/pregacoes.js'));
 require(path.join(RAIZ, 'data/escala.js'));
+require(path.join(RAIZ, 'data/roteiro.js'));
 const CONF = global.window.PREGACOES;
 const ESCALA = global.window.ESCALA;
+const ROTEIRO = global.window.ROTEIRO || { semanas: {} };
 
 const PRAZO = { diasAntes: 6, ...(CONF.config.prazo || {}) };
 const URL_PAGINA = (CONF.config.url || '').replace(/\/?$/, '/');
@@ -61,8 +63,10 @@ function eventos(semanas, comPrazo) {
   const out = [];
   for (const s of semanas) {
     const serie = serieDe(s.data);
+    const r = (ROTEIRO.semanas || {})[s.data] || {};
     const desc = [
       s.titulo ? `${s.confirmado ? 'Título' : 'Título sugerido'}: ${s.titulo}` : '',
+      r.proposicao ? `Proposição: ${r.proposicao}` : '',
       serie ? `Série: ${serie.nome}${serie.subtitulo ? ` — ${serie.subtitulo}` : ''}` : '',
       s.observacao || '',
       URL_PAGINA ? `${URL_PAGINA}#${s.data}` : '',
@@ -89,7 +93,7 @@ function eventos(semanas, comPrazo) {
         `DTSTART;VALUE=DATE:${zData(prazo)}`,
         `DTEND;VALUE=DATE:${zData(addDias(prazo, 1))}`,
         `SUMMARY:${esc(`Enviar título final — pregação de ${barra(s.data)}`)}`,
-        `DESCRIPTION:${esc(`Comunicar ao ${CONF.config.destinatario || 'time de mídia'} o título da pregação de ${barra(s.data)} (${s.texto || 'texto a definir'}).${s.titulo ? `\nSugestão: ${s.titulo}` : ''}`)}`,
+        `DESCRIPTION:${esc(`Comunicar no ${CONF.config.destinatario || 'time de mídia'} o título da pregação de ${barra(s.data)} (${s.texto || 'texto a definir'}).${s.titulo ? `\nSugestão: ${s.titulo}` : ''}`)}`,
         'TRANSP:TRANSPARENT',
         'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc('Enviar o título da pregação')}`,
         'TRIGGER;RELATED=START:PT9H', 'END:VALARM', // 9h do dia do prazo

@@ -366,7 +366,9 @@
 /* Acordeão */
 .sem__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 340ms var(--ease); }
 .sem.is-open .sem__body { grid-template-rows: 1fr; }
-.sem__body > div { overflow: hidden; }
+.sem__body > div { overflow: hidden; visibility: hidden; transition: visibility 0s 340ms; }
+/* Fechada, a linha esconde também do teclado e do leitor de tela */
+.sem.is-open .sem__body > div { visibility: visible; transition-delay: 0s; }
 .sem__inner {
   display: grid;
   gap: var(--s-5);
@@ -383,6 +385,98 @@
 .sem__acoes { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .sem__acoes .btn { min-height: 2.4rem; padding: 0 var(--s-4); }
 @media (max-width: 30rem) { .sem__acoes .btn { width: auto; flex: 1 1 auto; } }
+
+/* ---------- Roteiro da série ---------------------------------------------- */
+
+.cartao__dica { margin-top: var(--s-3); font-size: var(--t-caption); color: var(--ink-muted); max-width: 52ch; }
+.ocasiao { color: var(--blue); font-weight: 600; }
+.sem__ocasiao {
+  margin-left: 0.3em;
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--r-full);
+  background: var(--blue-tint);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--blue);
+  vertical-align: 0.12em;
+  white-space: nowrap;
+}
+
+.roteiro {
+  display: grid;
+  gap: var(--s-5);
+  margin-top: var(--s-8);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--hairline);
+}
+.sem__inner .roteiro { margin-top: 0; padding-top: var(--s-4); max-width: 52rem; }
+
+.roteiro__cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); }
+.roteiro__livre { font-size: var(--t-caption); color: var(--ink-faint); }
+.roteiro__serie {
+  margin-left: auto;
+  font-size: var(--t-caption);
+  font-weight: 600;
+  color: var(--blue);
+}
+.roteiro__serie:hover { text-decoration: underline; }
+
+/* A proposição é a frase que o sermão inteiro sustenta */
+.roteiro__prop {
+  margin: 0;
+  padding-left: var(--s-4);
+  border-left: 3px solid var(--sticker-1);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 58ch;
+}
+.roteiro__prop span {
+  display: block;
+  margin-bottom: var(--s-1);
+  font-family: var(--font-ui);
+  font-size: var(--t-caption);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.sem__inner .roteiro__prop { font-size: 1.0625rem; }
+
+.roteiro__itens { display: grid; gap: var(--s-4); margin: 0; }
+@media (min-width: 48rem) { .roteiro__itens { grid-template-columns: 1fr 1fr; gap: var(--s-4) var(--s-8); } }
+.roteiro__itens dt { font-size: var(--t-caption); font-weight: 600; color: var(--ink-muted); margin-bottom: 0.15rem; }
+.roteiro__itens dd { margin: 0; font-size: var(--t-sm); line-height: 1.55; color: var(--ink-2); }
+.roteiro__itens dd ul { display: grid; gap: var(--s-1); padding-left: 1.1em; list-style: disc; }
+
+.roteiro__nota {
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--sticker-1) 14%, var(--surface));
+  font-size: var(--t-sm);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+.roteiro__nota b { display: block; font-size: var(--t-caption); color: var(--ink); margin-bottom: 0.1rem; }
+
+/* Sobre a série */
+.serie-info {
+  margin: 0 0 var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+}
+.serie-info summary {
+  padding: var(--s-3) var(--s-4);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--r-lg);
+}
+.serie-info summary:hover { background: var(--hover); }
+.serie-info summary i { font-family: var(--font-serif); font-weight: 400; color: var(--ink-muted); }
+.serie-info__corpo { display: grid; gap: var(--s-5); padding: var(--s-2) var(--s-4) var(--s-5); }
+.serie-info__avisos { display: grid; gap: var(--s-1); padding-left: 1.1em; list-style: disc; font-size: var(--t-caption); color: var(--ink-muted); }
 
 /* ---------- Aviso flutuante ----------------------------------------------- */
 

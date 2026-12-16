@@ -12,6 +12,9 @@
   if (!CONF || !ESCALA) return;
 
   const CFG = CONF.config || {};
+  const ROT = window.ROTEIRO || { series: {}, semanas: {} };
+  const roteiroDe = (s) => (ROT.semanas || {})[s.data] || null;
+  const sobreSerie = (serie) => (serie && (ROT.series || {})[serie.id]) || null;
   const PRAZO = { diasAntes: 6, horaLimite: '23:59', ...(CFG.prazo || {}) };
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -236,7 +239,7 @@
           <div class="cartao__grid">
             <div class="cartao__main">
               <p class="cartao__eyebrow"><span class="dot"></span>${eyebrow}</p>
-              <p class="cartao__data"><b>${escape(cap(fmtLongo(s.data)))}</b> · ${relativo(s.data)}</p>
+              <p class="cartao__data"><b>${escape(cap(fmtLongo(s.data)))}</b> · ${relativo(s.data)}${ocasiaoHTML(s)}</p>
 
               <p class="eyebrow cartao__rot">Texto</p>
               <h2 class="cartao__texto">${s.texto ? escape(s.texto) : '<span class="tbd">Texto a definir</span>'}</h2>
@@ -249,9 +252,12 @@
               </dl>
 
               <div class="cartao__acoes">
-                ${!s.confirmado ? `<a class="btn btn--primary" href="${waLink(s)}" target="_blank" rel="noopener">${ico.send} Enviar título pelo WhatsApp</a>` : ''}
+                ${!s.confirmado ? enviarHTML(s, 'btn--primary', CFG.whatsappGrupo ? 'Enviar título no grupo' : 'Enviar título pelo WhatsApp') : ''}
                 <button class="btn btn--quiet" type="button" data-copiar="${s.i}">${ico.copy} Copiar texto e título</button>
               </div>
+              ${!s.confirmado && CFG.whatsappGrupo ? `<p class="cartao__dica">O botão copia a mensagem pronta e abre o ${escape(CFG.destinatario)}: é só colar, ajustar o título se mudou, e enviar.</p>` : ''}
+
+              ${roteiroHTML(s)}
             </div>
 
             <aside class="cartao__lado">
@@ -352,6 +358,7 @@
       ? `${futuras.length} ${futuras.length === 1 ? 'pregação agendada' : 'pregações agendadas'} para ${ui.eu.nome}`
       : 'Todos os domingos, série por série';
 
+    seriesMostradas = new Set();
     let html = '';
     if (passadas.length) {
       html += `
@@ -396,6 +403,11 @@
           <h3>${escape(g.serie.nome)}${g.serie.subtitulo ? ` <span>${escape(g.serie.subtitulo)}</span>` : ''}</h3>
           <p class="num">${fmtDiaMes(a)}${a !== b ? ` – ${fmtDiaMes(b)}` : ''} ${b.slice(0, 4)} · ${conta}</p>
         </div>`;
+      const sobre = sobreSerie(g.serie);
+      if (sobre && !seriesMostradas.has(g.serie.id)) {
+        seriesMostradas.add(g.serie.id);
+        cab += serieInfoHTML(g.serie, sobre);
+      }
     }
     return `<section class="grupo${g.serie ? '' : ' grupo--solto'}">${cab}${g.itens.map(linhaHTML).join('')}</section>`;
   }
@@ -439,7 +451,7 @@
         <button class="sem__linha sem__btn" type="button" aria-expanded="false">
           ${diaHTML(s.data)}
           <div class="sem__main">
-            <p class="sem__texto">${s.texto ? escape(s.texto) : '<span class="tbd">Texto a definir</span>'}${s.pos ? ` <span class="sem__pos num">${s.pos}/${s.total}</span>` : ''}</p>
+            <p class="sem__texto">${s.texto ? escape(s.texto) : '<span class="tbd">Texto a definir</span>'}${s.pos ? ` <span class="sem__pos num">${s.pos}/${s.total}</span>` : ''}${roteiroDe(s) && roteiroDe(s).ocasiao ? ` <span class="sem__ocasiao">${escape(roteiroDe(s).ocasiao)}</span>` : ''}</p>
             <p class="sem__titulo">${s.titulo ? `${s.confirmado ? '' : '<span class="sem__sug">sugestão</span> '}${escape(s.titulo)}` : '<span class="tbd">sem título sugerido</span>'}</p>
             <p class="sem__quem-m">${escape(s.nomePregador)}${voce ? ' · você' : ''}</p>
           </div>
@@ -459,8 +471,9 @@
           ${s.serie ? `<div class="fact"><dt>Série</dt><dd>${escape(nomeSerie(s.serie))}${s.pos ? ` · ${s.pos} de ${s.total}` : ''}</dd></div>` : ''}
           ${s.observacao ? `<div class="fact fact--largo"><dt>Observação</dt><dd>${escape(s.observacao)}</dd></div>` : ''}
         </dl>
+        ${roteiroHTML(s)}
         <div class="sem__acoes">
-          ${!s.confirmado ? `<a class="btn btn--ghost" href="${waLink(s)}" target="_blank" rel="noopener">${ico.send} Enviar título</a>` : ''}
+          ${!s.confirmado ? enviarHTML(s, 'btn--ghost', 'Enviar título') : ''}
           <button class="btn btn--quiet" type="button" data-copiar="${s.i}">${ico.copy} Copiar</button>
           <button class="btn btn--quiet" type="button" data-copiar-link="${s.data}">${ico.link} Link desta semana</button>
         </div>
@@ -518,20 +531,81 @@
      AÇÕES — WhatsApp, copiar
      ==================================================================== */
 
+  // Mensagem para colar no grupo. Já vem com o título sugerido: se ele não
+  // mudou, é só enviar; se mudou, o pregador troca antes de enviar.
   function mensagem(s) {
-    const linhas = [
-      `*Título da pregação* — ${fmtLongo(s.data)} (${fmtBarra(s.data)})`,
+    return [
+      `*Pregação de ${fmtLongo(s.data)} (${fmtBarra(s.data)})*${s.pessoa ? ` — ${s.pessoa.nome}` : ''}`,
       `Texto: ${s.texto || 'a definir'}`,
-      'Título final: ',
-    ];
-    if (s.titulo) linhas.push(`_(sugestão: ${s.titulo})_`);
-    if (s.pessoa) linhas.push(`— ${s.pessoa.nome}`);
-    return linhas.join('\n');
+      `Título: ${s.titulo || ''}`,
+    ].join('\n');
   }
 
   function waLink(s) {
     const num = String(CFG.whatsapp || '').replace(/\D/g, '');
     return `https://wa.me/${num}?text=${encodeURIComponent(mensagem(s))}`;
+  }
+
+  // Com grupo configurado: o link abre o grupo e o clique copia a mensagem
+  // (link de grupo não aceita texto pronto). Sem grupo: wa.me com o texto.
+  function enviarHTML(s, classe, rotulo) {
+    const grupo = CFG.whatsappGrupo;
+    return `<a class="btn ${classe}" href="${escape(grupo || waLink(s))}" target="_blank" rel="noopener"${grupo ? ` data-enviar="${s.i}"` : ''}>${ico.send} ${escape(rotulo)}</a>`;
+  }
+
+  function ocasiaoHTML(s) {
+    const r = roteiroDe(s);
+    return r && r.ocasiao ? ` · <span class="ocasiao">${escape(r.ocasiao)}</span>` : '';
+  }
+
+  /* -- Roteiro: proposição, ênfase e aplicação de cada domingo ------------- */
+
+  let seriesMostradas = new Set();
+
+  function roteiroHTML(s) {
+    const r = roteiroDe(s);
+    if (!r || !(r.proposicao || r.enfase || r.cosmovisao || r.esfera || r.nota)) return '';
+    const sobre = sobreSerie(s.serie);
+    const item = (rot, txt) => `<div><dt>${rot}</dt><dd>${escape(txt)}</dd></div>`;
+    return `
+      <section class="roteiro" aria-label="Roteiro da série para este domingo">
+        <div class="roteiro__cab">
+          <p class="eyebrow">Roteiro da série</p>
+          <p class="roteiro__livre">Sugestões para lapidar no estudo do texto</p>
+          ${sobre ? `<button type="button" class="roteiro__serie" data-sobre="${escape(s.serie.id)}">Grande ideia da série</button>` : ''}
+        </div>
+        ${r.proposicao ? `<blockquote class="roteiro__prop"><span>Proposição</span>${escape(r.proposicao)}</blockquote>` : ''}
+        <dl class="roteiro__itens">
+          ${r.enfase ? item('Ênfase e Cristo', r.enfase) : ''}
+          ${r.cosmovisao ? item('Cosmovisão', r.cosmovisao) : ''}
+          ${r.esfera ? item('Esfera para aplicar', r.esfera) : ''}
+        </dl>
+        ${r.nota ? `<p class="roteiro__nota"><b>Cuidado pastoral${r.ocasiao ? ` · ${escape(r.ocasiao)}` : ''}</b>${escape(r.nota)}</p>` : ''}
+      </section>`;
+  }
+
+  function serieInfoHTML(serie, sb) {
+    return `
+      <details class="serie-info" id="sobre-${escape(serie.id)}">
+        <summary>Sobre a série${sb.titulo ? ` · <i>${escape(sb.titulo)}</i>` : ''}</summary>
+        <div class="serie-info__corpo">
+          ${sb.grandeIdeia ? `<blockquote class="roteiro__prop"><span>Grande ideia da série</span>${escape(sb.grandeIdeia)}</blockquote>` : ''}
+          <dl class="roteiro__itens">
+            ${sb.pergunta ? `<div><dt>A pergunta do livro</dt><dd>${escape(sb.pergunta)}</dd></div>` : ''}
+            ${sb.cristo ? `<div><dt>Como pregar Cristo</dt><dd>${escape(sb.cristo)}</dd></div>` : ''}
+            ${sb.postura && sb.postura.length ? `<div><dt>Postura escatológica</dt><dd><ul>${sb.postura.map((x) => `<li>${escape(x)}</li>`).join('')}</ul></dd></div>` : ''}
+          </dl>
+          ${sb.avisos && sb.avisos.length ? `<ul class="serie-info__avisos">${sb.avisos.map((x) => `<li>${escape(x)}</li>`).join('')}</ul>` : ''}
+        </div>
+      </details>`;
+  }
+
+  function abrirSobre(id) {
+    let el = document.getElementById(`sobre-${id}`);
+    if (!el && ui.filtro === 'minhas') { ui.filtro = 'todas'; renderFiltro(); renderLista(); el = document.getElementById(`sobre-${id}`); }
+    if (!el) return;
+    el.open = true;
+    el.scrollIntoView({ behavior: prefersMotion() ? 'smooth' : 'auto', block: 'start' });
   }
 
   function resumo(s) {
@@ -621,6 +695,17 @@
 
       const ir = t.closest('[data-ir]');
       if (ir) { irPara(ir.dataset.ir); return; }
+
+      const env = t.closest('[data-enviar]');
+      if (env) {
+        // Não impede o link: ele segue abrindo o grupo enquanto a mensagem é copiada.
+        const s = semanas[Number(env.dataset.enviar)];
+        if (s) copiar(mensagem(s), 'Mensagem copiada: cole no grupo');
+        return;
+      }
+
+      const sob = t.closest('[data-sobre]');
+      if (sob) { abrirSobre(sob.dataset.sobre); return; }
 
       const cp = t.closest('[data-copiar]');
       if (cp) { const s = semanas[Number(cp.dataset.copiar)]; if (s) copiar(resumo(s), 'Copiado'); return; }

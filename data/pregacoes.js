@@ -20,11 +20,17 @@ window.PREGACOES = {
     // esse dia (o contador da página usa essa hora).
     prazo: { diasAntes: 6, horaLimite: '23:59' },
 
-    // Para onde vai a mensagem do botão "Enviar título pelo WhatsApp".
-    // Número com DDI e DDD, só dígitos (ex.: '5521999998888'). Vazio: o
-    // WhatsApp abre e o pregador escolhe o contato ou o grupo.
+    // Onde o título final é comunicado. O botão "Enviar título" copia a
+    // mensagem pronta e abre este grupo — o pregador só cola e envia (o
+    // WhatsApp não deixa um link preencher mensagem dentro de um grupo).
+    // Atenção: quem tiver o convite do grupo consegue entrar nele, e ele
+    // fica visível no código desta página.
+    whatsappGrupo: 'https://chat.whatsapp.com/LJWDJeAaTuuAw88WLDzh8N',
+    destinatario: 'grupo Departamento de Ensino',
+
+    // Sem grupo: número com DDI e DDD, só dígitos (ex.: '5521999998888').
+    // Sem os dois, o WhatsApp abre e o pregador escolhe o contato.
     whatsapp: '',
-    destinatario: 'time de mídia',
 
     // Endereço público da página: usado nos links de assinatura do calendário.
     url: 'https://agenda.comunidademanifesto.com/pregacoes/',
