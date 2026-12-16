@@ -36,7 +36,7 @@ window.ESCALA = {
     { data: '2026-11-29', texto: 'Isaías 9.1-7', titulo: 'Esperança: luz para quem anda nas trevas', pregador: 'Thiago' },
     { data: '2026-12-06', texto: 'Lucas 3.1-18', titulo: 'Preparo: preparai o caminho', pregador: 'Leonardo' },
     { data: '2026-12-13', texto: 'Lucas 1.39-56', titulo: 'Alegria: o Deus que exalta os humildes', pregador: 'Nathalia' },
-    { data: '2026-12-20', texto: 'Mateus 1.18-25', titulo: 'Presença: Deus conosco', pregador: 'Thiago' },
+    { data: '2026-12-20', texto: 'Mateus 1.18-25', titulo: 'Deus entre os homens', pregador: 'Thiago', confirmado: true },
     { data: '2027-01-10', texto: 'Daniel 1.1-2', titulo: 'O Senhor Entregou', pregador: 'Leonardo' },
     { data: '2027-01-17', texto: 'Daniel 1.3-21', titulo: 'Novo Nome, Mesmo Deus', pregador: 'Carol' },
     { data: '2027-01-24', texto: 'Daniel 2.1-30', titulo: 'Há um Deus no Céu', pregador: 'Thiago' },
