@@ -1,0 +1,56 @@
+name: Sincronizar pregações do Notion
+
+# Copia a escala de pregações do Notion para data/escala.js e, se algo
+# mudou, publica o site de novo. O Notion continua sendo o lugar de editar.
+#
+# Configuração (uma vez só) — ver README, seção "Escala de pregações":
+#   Settings → Secrets and variables → Actions → New repository secret
+#   Nome: NOTION_TOKEN · Valor: o token da integração do Notion.
+# Sem esse segredo, o workflow roda e não faz nada.
+
+on:
+  schedule:
+    - cron: '17 * * * *' # de hora em hora
+  workflow_dispatch: # botão "Run workflow" na aba Actions: sincroniza na hora
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sincronizar-pregacoes
+  cancel-in-progress: false
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Ler a escala do Notion
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: node scripts/sincronizar-notion.js
+
+      - name: Validar
+        run: node scripts/validar-pregacoes.js
+
+      - name: Salvar e publicar, se mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/escala.js; then
+            echo "Nada mudou no Notion."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/escala.js
+          git commit -m "Atualiza a escala de pregações a partir do Notion"
+          git push origin HEAD:main
+          # Um push feito por este workflow não dispara a publicação sozinho;
+          # por isso ela é chamada aqui.
+          gh workflow run pages.yml --ref main

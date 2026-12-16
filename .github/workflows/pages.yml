@@ -30,6 +30,12 @@ jobs:
       - name: Validar data/agenda.js
         run: node scripts/validar-agenda.js
 
+      - name: Validar a escala de pregações
+        run: node scripts/validar-pregacoes.js
+
+      - name: Gerar os calendários (.ics) dos pregadores
+        run: node scripts/gerar-calendarios.js
+
       - name: Preparar o Pages
         uses: actions/configure-pages@v5
 

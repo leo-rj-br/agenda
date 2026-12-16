@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escala de Pregações · Comunidade Manifesto</title>
+<!-- Página interna: fora dos buscadores e sem prévia rica ao compartilhar. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Escala interna de pregações da Comunidade Manifesto.">
+<meta name="theme-color" content="#f6f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/favicon.svg">
+
+<link rel="preload" href="../assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/pregacoes.css">
+
+<script>
+  // Aplica o tema antes da primeira pintura, para não haver "flash".
+  try {
+    var t = localStorage.getItem('agenda:tema');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+
+<body>
+<a class="sr-only" href="#escala">Ir para a escala</a>
+
+<header class="head">
+  <div class="wrap head__in">
+    <a class="brand" href="./">
+      <span class="brand__logo" aria-hidden="true"></span>
+      <span class="brand__mark">Pregações</span>
+      <span class="brand__sub">Comunidade Manifesto</span>
+    </a>
+    <span class="interno">Uso interno</span>
+    <button class="icon-btn theme-toggle" id="tema" type="button" aria-label="Alternar entre tema claro e escuro"></button>
+  </div>
+</header>
+
+<main>
+  <section class="topo">
+    <div class="wrap">
+      <h1 class="topo__titulo" data-reveal>Escala de pregações</h1>
+      <p class="topo__lead" data-reveal style="--reveal-delay:60ms">
+        O <b>texto</b> de cada domingo está definido. O <b>título</b> é só uma sugestão —
+        ajuste ao sermão que você desenvolver e comunique o título final até a
+        <b id="prazoRegra">segunda-feira</b> antes da pregação, para o time de mídia.
+      </p>
+
+      <div class="quem" data-reveal style="--reveal-delay:110ms">
+        <p class="eyebrow" id="quemLabel">Quem é você?</p>
+        <div class="quem__lista" id="quem" role="group" aria-labelledby="quemLabel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Destaque: a próxima pregação (sua, se você escolheu seu nome) -->
+  <section class="destaque" id="destaque" aria-live="polite"></section>
+
+  <section class="programa" id="escala">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2>Escala</h2>
+        <p id="escalaSub">Todos os domingos, série por série</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="seg" role="tablist" aria-label="Quais pregações mostrar">
+          <span class="seg__pill" aria-hidden="true"></span>
+          <button type="button" role="tab" data-filtro="todas" aria-selected="true" aria-controls="lista">Todas</button>
+          <button type="button" role="tab" data-filtro="minhas" aria-selected="false" aria-controls="lista">Só as minhas</button>
+        </div>
+      </div>
+
+      <div id="lista" role="tabpanel"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div class="foot__brand">
+      <a class="foot__selo" href="https://comunidademanifesto.com" aria-label="Comunidade Manifesto"></a>
+      <p class="foot__word">“Prega a palavra, insta, quer seja oportuno, quer não.”</p>
+    </div>
+    <div class="foot__meta">
+      <p><strong>Escala de pregações</strong> · uso interno</p>
+      <p>Para quem prega na Comunidade Manifesto. Não está no menu do site nem nos
+        buscadores — compartilhe o link só com quem prega.</p>
+      <p class="foot__credits" id="fonte"></p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../data/pregacoes.js"></script>
+<script src="../data/escala.js"></script>
+<script src="../assets/js/pregacoes.js"></script>
+</body>
+</html>

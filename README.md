@@ -92,6 +92,71 @@ funcionam para qualquer ano, passado ou futuro.
 
 ---
 
+## Escala de pregações (página interna)
+
+`agenda.comunidademanifesto.com/pregacoes/` — para quem prega. Não aparece no menu
+do site nem nos buscadores (`noindex`), mas **não tem senha**: quem tiver o link
+abre. Compartilhe só com os pregadores.
+
+O que a página resolve: cada pregador vê **o texto** do domingo (fixo), **o título
+sugerido** (livre para mudar) e **o prazo** para comunicar o título final ao time de
+mídia — a segunda-feira antes da pregação.
+
+- **Quem é você?** — cada pregador escolhe o próprio nome uma vez (fica salvo no
+  celular). Também dá para mandar o link pessoal: `…/pregacoes/#thiago`
+- **Destaque** — a próxima pregação (a sua, se escolheu seu nome): texto, título
+  sugerido, série e posição ("3 de 20") e contagem regressiva do prazo
+- **Enviar título pelo WhatsApp** — abre o WhatsApp com a mensagem pronta (data,
+  texto, espaço para o título final e a sugestão original)
+- **Minhas pregações no calendário** — assinatura `.ics` por pregador: cada pregação
+  entra no domingo e o prazo do título entra na segunda, com lembrete às 9h. Muda a
+  escala, muda o calendário, sem baixar nada de novo
+- **Escala** completa agrupada por série, filtro "Só as minhas", pregações anteriores
+  recolhidas, domingos sem culto e **domingos sem nada agendado** à mostra (para buraco
+  na escala não passar despercebido). Link direto para uma semana: `…/pregacoes/#2027-01-24`
+
+### De onde vêm os dados
+
+O **Notion continua sendo o lugar de editar** a escala (base "Agenda"). O script
+[`scripts/sincronizar-notion.js`](scripts/sincronizar-notion.js) copia de lá para
+[`data/escala.js`](data/escala.js) só o que importa aos pregadores:
+
+- entram as linhas com `Tipo` = Pregação; reuniões e estudos ficam de fora
+- `Responsável` = Evento (ou vazio) vira aviso de domingo sem pregação ("Sem culto — Carnaval")
+- `Rm 8.18-25` vira `Romanos 8.18-25`; `Lucas 3:1-18` vira `Lucas 3.1-18`
+- `ADVENTO MSG 1 | ESPERANÇA: LUZ…` vira `Esperança: luz…` — o nome da série já aparece no site
+- entram os últimos 120 dias e tudo que vem pela frente
+
+Duas colunas **opcionais** no Notion, se quiser criá-las na base "Agenda" (nomes exatos):
+
+| Coluna | Tipo | O que muda no site |
+|---|---|---|
+| `Título confirmado` | Caixa de seleção | marcada: a semana mostra "Confirmado" e sai o botão de enviar; desmarcada depois do prazo: "Título pendente" |
+| `Observação` | Texto | nota curta na semana — "Ceia do Senhor", "culto de batismo" |
+
+Pregadores, séries e prazo ficam em [`data/pregacoes.js`](data/pregacoes.js) (muda pouco):
+nova série = um item em `series`; novo pregador = um item em `pregadores` (o `nome`
+igual ao do `Responsável` no Notion). Ali também fica o número de WhatsApp de destino
+(`whatsapp`) — vazio, o WhatsApp abre e o pregador escolhe o contato ou o grupo.
+
+### Ligar a sincronização automática (uma vez só)
+
+1. Em [notion.so/profile/integrations](https://www.notion.so/profile/integrations),
+   criar uma integração **interna** (só leitura basta) e copiar o token.
+2. No Notion, abrir a base **Agenda** → `•••` → *Conexões* → adicionar a integração.
+3. No GitHub: *Settings → Secrets and variables → Actions → New repository secret*,
+   nome `NOTION_TOKEN`, valor = o token.
+
+Pronto: o workflow [`sincronizar-pregacoes.yml`](.github/workflows/sincronizar-pregacoes.yml)
+roda de hora em hora; se algo mudou no Notion, salva `data/escala.js` e publica de novo.
+Para sincronizar na hora: aba *Actions* → *Sincronizar pregações do Notion* → *Run workflow*.
+Sem o segredo, o workflow roda e não faz nada — a escala fica como está no repositório.
+
+Para rodar localmente: `NOTION_TOKEN=… node scripts/sincronizar-notion.js`, depois
+`node scripts/validar-pregacoes.js`.
+
+---
+
 ## Estrutura
 
 ```
@@ -104,6 +169,14 @@ assets/fonts/            Inter e Newsreader (OFL 1.1)
 assets/img/              logotipos em SVG (marca e selo da igreja) e o cartão social (og.jpg)
 assets/js/agenda.js      interface
 scripts/validar-agenda.js  validação que roda antes de cada publicação
+
+pregacoes/index.html     escala de pregações (interna)
+data/pregacoes.js        pregadores, séries e prazo
+data/escala.js           as semanas — gerado do Notion
+assets/css/pregacoes.css · assets/js/pregacoes.js
+scripts/sincronizar-notion.js  Notion → data/escala.js
+scripts/validar-pregacoes.js   validação antes de publicar
+scripts/gerar-calendarios.js   .ics por pregador (gerado na publicação)
 CNAME                    domínio para o GitHub Pages
 ```
 
@@ -118,10 +191,11 @@ ser publicados de forma independente.
 ## Publicar e a rede de segurança
 
 O site é publicado pelo workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml),
-a cada push na `main`. Ele faz duas coisas, nessa ordem:
+a cada push na `main`. Nessa ordem:
 
-1. Roda `node scripts/validar-agenda.js`
-2. Só se passar, publica no GitHub Pages
+1. Roda `node scripts/validar-agenda.js` e `node scripts/validar-pregacoes.js`
+2. Gera os calendários `.ics` dos pregadores
+3. Só se tudo passar, publica no GitHub Pages
 
 **Se a validação falhar, a publicação não acontece — o site continua no ar na
 última versão que passou.**
